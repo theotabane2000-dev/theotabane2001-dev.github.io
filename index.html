@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="PaintVault - Never lose a colour specification again. Digital record-keeping for professional painters and contractors in Botswana. Store customers, projects, invoices, and paint formulas in one searchable place.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; img-src 'self' data:; connect-src 'self'; font-src 'self';">
+  <meta name="theme-color" content="#1e3a5f">
+  <title>PaintVault | Never Lose a Colour Specification</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1e3a5f',
+            accent: '#0d9488',
+            light: '#f8fafc'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; max-width: 100%; }
+    .fade-in { animation: fadeIn 0.3s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 9999; max-width: 90vw; }
+  </style>
+</head>
+<body class="bg-light text-gray-800 font-sans">
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu" class="fixed inset-0 bg-black/50 z-40 hidden" onclick="toggleMenu()"></div>
+  
+  <!-- Header / Nav -->
+  <header class="bg-primary text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="#" onclick="showPage('dashboard'); return false;" class="flex items-center gap-2 text-xl font-bold">
+        <span class="text-2xl">🎨</span> PaintVault
+      </a>
+      <nav class="hidden md:flex gap-6 items-center">
+        <a href="#" onclick="showPage('dashboard'); return false;" class="hover:text-accent transition">Dashboard</a>
+        <a href="#" onclick="showPage('customers'); return false;" class="hover:text-accent transition">Customers</a>
+        <a href="#" onclick="showPage('projects'); return false;" class="hover:text-accent transition">Projects</a>
+        <a href="#" onclick="showPage('colours'); return false;" class="hover:text-accent transition">Colours</a>
+        <a href="#" onclick="showPage('invoices'); return false;" class="hover:text-accent transition">Invoices</a>
+        <a href="#" onclick="showPage('search'); return false;" class="hover:text-accent transition">Search</a>
+        <button onclick="logout()" class="bg-accent hover:bg-teal-600 px-4 py-1 rounded text-sm">Logout</button>
+      </nav>
+      <button onclick="toggleMenu()" class="md:hidden text-2xl" aria-label="Menu">☰</button>
+    </div>
+    <!-- Mobile Nav -->
+    <div id="mobile-nav" class="md:hidden bg-primary border-t border-white/20 hidden">
+      <div class="px-4 py-3 space-y-2">
+        <a href="#" onclick="showPage('dashboard'); toggleMenu(); return false;" class="block py-2 hover:bg-white/10 px-2 rounded">Dashboard</a>
+        <a href="#" onclick="showPage('customers'); toggleMenu(); return false;" class="block py-2 hover:bg-white/10 px-2 rounded">Customers</a>
+        <a href="#" onclick="showPage('projects'); toggleMenu(); return false;" class="block py-2 hover:bg-white/10 px-2 rounded">Projects</a>
+        <a href="#" onclick="showPage('colours'); toggleMenu(); return false;" class="block py-2 hover:bg-white/10 px-2 rounded">Colours</a>
+        <a href="#" onclick="showPage('library'); toggleMenu(); return false;" class="block py-2 hover:bg-white/10 px-2 rounded">Colour Library</a>
+        <a href="#" onclick="showPage('invoices'); toggleMenu(); return false;" class="block py-2 hover:bg-white/10 px-2 rounded">Invoices</a>
+        <a href="#" onclick="showPage('search'); toggleMenu(); return false;" class="block py-2 hover:bg-white/10 px-2 rounded">Search</a>
+        <button onclick="logout(); toggleMenu();" class="w-full text-left py-2 hover:bg-white/10 px-2 rounded">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6 min-h-screen">
+    <!-- Login Page -->
+    <section id="page-login" class="page max-w-md mx-auto mt-10 fade-in">
+      <div class="bg-white rounded-xl shadow-lg p-8">
+        <div class="text-center mb-6">
+          <span class="text-5xl">🎨</span>
+          <h1 class="text-2xl font-bold text-primary mt-2">PaintVault</h1>
+          <p class="text-gray-500 text-sm">Never lose a colour specification again.</p>
+        </div>
+        <form onsubmit="login(event)" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium mb-1">Email</label>
+            <input type="email" id="login-email" required maxlength="100" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent" placeholder="painter@example.com">
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Password</label>
+            <input type="password" id="login-password" required minlength="4" maxlength="100" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-accent" placeholder="••••••••">
+          </div>
+          <button type="submit" class="w-full bg-primary hover:bg-blue-900 text-white py-2 rounded-lg font-medium">Sign In</button>
+        </form>
+        <p class="text-center text-sm text-gray-500 mt-4">Demo mode — any credentials work. Data stays only in this browser.</p>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page hidden fade-in">
+      <h2 class="text-2xl font-bold text-primary mb-4">Dashboard</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-3xl font-bold text-accent" id="stat-customers">0</div>
+          <div class="text-sm text-gray-500">Customers</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-3xl font-bold text-accent" id="stat-projects">0</div>
+          <div class="text-sm text-gray-500">Projects</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-3xl font-bold text-accent" id="stat-colours">0</div>
+          <div class="text-sm text-gray-500">Colour Records</div>
+        </div>
+        <div class="bg-white rounded-lg shadow p-4">
+          <div class="text-3xl font-bold text-accent" id="stat-invoices">0</div>
+          <div class="text-sm text-gray-500">Invoices</div>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4">
+        <h3 class="font-semibold mb-3">Recent Colour Records</h3>
+        <div id="recent-colours" class="space-y-2 text-sm"></div>
+        <button onclick="showPage('colours')" class="mt-4 text-accent hover:underline text-sm">View all colours →</button>
+      </div>
+      <div class="bg-white rounded-lg shadow p-4 mt-6">
+        <h3 class="font-semibold mb-2 text-primary">Customer Privacy</h3>
+        <p class="text-sm text-gray-600">Your customers’ names, phone numbers, property details and invoices contain personal data protected under Botswana’s <strong>Data Protection Act 2024</strong> (in force since January 2025). In this demo, all data stays only in your browser (localStorage). In a real deployment: use secure cloud storage with access controls, allow full data export, obtain consent where required, and avoid locking data into the platform.</p>
+      </div>
+    </section>
+
+    <!-- Customers -->
+    <section id="page-customers" class="page hidden fade-in">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-primary">Customers</h2>
+        <button onclick="showCustomerForm()" class="bg-accent text-white px-4 py-2 rounded-lg text-sm">+ New Customer</button>
+      </div>
+      <div id="customer-list" class="space-y-3"></div>
+      <!-- Form -->
+      <div id="customer-form" class="hidden bg-white rounded-lg shadow p-6 mt-4">
+        <h3 class="font-semibold mb-4">Add Customer</h3>
+        <form onsubmit="saveCustomer(event)" class="space-y-3">
+          <input type="text" id="cust-name" required maxlength="100" placeholder="Full name" class="w-full border rounded px-3 py-2">
+          <input type="tel" id="cust-phone" maxlength="30" placeholder="Phone number" class="w-full border rounded px-3 py-2">
+          <textarea id="cust-notes" maxlength="500" placeholder="Notes (optional)" class="w-full border rounded px-3 py-2" rows="2"></textarea>
+          <div class="flex gap-2">
+            <button type="submit" class="bg-primary text-white px-4 py-2 rounded">Save</button>
+            <button type="button" onclick="hideCustomerForm()" class="border px-4 py-2 rounded">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Projects -->
+    <section id="page-projects" class="page hidden fade-in">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-primary">Projects</h2>
+        <button onclick="showProjectForm()" class="bg-accent text-white px-4 py-2 rounded-lg text-sm">+ New Project</button>
+      </div>
+      <div id="project-list" class="space-y-3"></div>
+      <div id="project-form" class="hidden bg-white rounded-lg shadow p-6 mt-4">
+        <h3 class="font-semibold mb-4">Add Project</h3>
+        <form onsubmit="saveProject(event)" class="space-y-3">
+          <select id="proj-customer" required class="w-full border rounded px-3 py-2"></select>
+          <input type="text" id="proj-name" required maxlength="120" placeholder="Project name" class="w-full border rounded px-3 py-2">
+          <input type="text" id="proj-location" maxlength="200" placeholder="Property / location" class="w-full border rounded px-3 py-2">
+          <select id="proj-status" class="w-full border rounded px-3 py-2">
+            <option>Active</option>
+            <option>Completed</option>
+            <option>On Hold</option>
+          </select>
+          <div class="flex gap-2">
+            <button type="submit" class="bg-primary text-white px-4 py-2 rounded">Save</button>
+            <button type="button" onclick="hideProjectForm()" class="border px-4 py-2 rounded">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Colours -->
+    <section id="page-colours" class="page hidden fade-in">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-primary">Colour Records</h2>
+        <button onclick="showColourForm()" class="bg-accent text-white px-4 py-2 rounded-lg text-sm">+ New Colour</button>
+      </div>
+      <input type="search" id="colour-search" oninput="renderColours()" placeholder="Search your records by name or colour code..." class="w-full border rounded-lg px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-accent">
+      <div id="colour-list" class="space-y-3"></div>
+      <div id="colour-form" class="hidden bg-white rounded-lg shadow p-6 mt-4">
+        <h3 class="font-semibold mb-4">Add Colour Record</h3>
+        <form onsubmit="saveColour(event)" class="space-y-3">
+          <select id="col-project" required class="w-full border rounded px-3 py-2"></select>
+          <input type="text" id="col-brand" required maxlength="80" placeholder="Brand / Manufacturer" class="w-full border rounded px-3 py-2">
+          <input type="text" id="col-name" required maxlength="100" placeholder="Colour name" class="w-full border rounded px-3 py-2">
+          <input type="text" id="col-code" maxlength="50" placeholder="Colour code" class="w-full border rounded px-3 py-2">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="col-product" placeholder="Product / range" class="border rounded px-3 py-2">
+            <input type="text" id="col-base" placeholder="Base" class="border rounded px-3 py-2">
+          </div>
+          <select id="col-finish" class="w-full border rounded px-3 py-2">
+            <option value="">Finish</option>
+            <option>Matt</option>
+            <option>Satin</option>
+            <option>Gloss</option>
+            <option>Eggshell</option>
+          </select>
+          <div class="flex items-center gap-2">
+            <label class="text-sm">Approx. colour:</label>
+            <input type="color" id="col-hex" value="#F5E6C8" class="w-12 h-8 border rounded">
+            <span class="text-xs text-gray-400">(optional visual aid)</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="submit" class="bg-primary text-white px-4 py-2 rounded">Save Record</button>
+            <button type="button" onclick="hideColourForm()" class="border px-4 py-2 rounded">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Colour Library / Visual Aid -->
+    <section id="page-library" class="page hidden fade-in">
+      <h2 class="text-2xl font-bold text-primary mb-2">Colour Library</h2>
+      <p class="text-sm text-gray-600 mb-4">Visual aid of popular colours commonly available from <strong>Plascon</strong> and <strong>Dulux</strong> in Botswana and Southern Africa. Tap any colour to see a painted demo. Screen colours are approximate — always confirm with a physical colour card or tester pot.</p>
+      
+      <input type="search" id="library-search" oninput="renderLibrary()" placeholder="Search colours by name or code (e.g. Soft Cream, Y9-A-2, Free Groove)..." class="w-full border rounded-lg px-4 py-3 mb-6 focus:outline-none focus:ring-2 focus:ring-accent">
+
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 mb-6 text-sm">
+        <strong>Important:</strong> Store the exact manufacturer, product range, colour base, and finish. The base is the key reference for matching.
+      </div>
+
+      <h3 class="font-semibold text-lg mb-3 text-primary">Plascon (common codes)</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8" id="plascon-swatches"></div>
+
+      <h3 class="font-semibold text-lg mb-3 text-primary">Dulux (popular shades)</h3>
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mb-8" id="dulux-swatches"></div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <h3 class="font-semibold mb-3">Suggestions for better records</h3>
+        <ul class="list-disc pl-5 space-y-2 text-sm text-gray-700">
+          <li>Always record the <strong>colour base</strong> (White, Deep, Medium, etc.).</li>
+          <li>Note the product range and finish.</li>
+          <li>Photograph the physical colour card for reference.</li>
+          <li>Never rely solely on a phone camera for exact matching — lighting and surfaces change perception.</li>
+          <li>For touch-ups later, the base + product + code is the most reliable match.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Colour Demo Page -->
+    <section id="page-colour-demo" class="page hidden fade-in">
+      <button onclick="showPage('library')" class="text-accent text-sm mb-4 flex items-center gap-1">← Back to Colour Library</button>
+      
+            <div id="demo-room" class="relative overflow-hidden rounded-2xl shadow-lg mb-6 bg-neutral-100" style="height:min(78vh,640px);">
+        <img src="room.jpg" alt="" class="absolute inset-0 w-full h-full object-cover object-bottom">
+        <div id="demo-wall" class="absolute inset-0 pointer-events-none" style="background-color:#e5e7eb;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.35) 62%,transparent 74%);mask-image:linear-gradient(to bottom,#000 0%,#000 46%,rgba(0,0,0,.35) 62%,transparent 74%);"></div>
+        <div id="demo-copy" class="relative z-10 flex flex-col items-center text-center px-5 pt-8">
+          <h2 id="demo-title" class="text-3xl sm:text-4xl font-bold leading-tight"></h2>
+          <p id="demo-kicker" class="mt-3 text-sm sm:text-base opacity-80">Ready To Buy On Shelf Colours</p>
+          <p id="demo-subtitle" class="mt-1 text-xs opacity-70"></p>
+          <button type="button" class="mt-6 border-2 border-current px-6 py-3 rounded-xl font-medium bg-white/10">Choose product ↓</button>
+          <button type="button" onclick="showToast('Saved to your project list')" class="mt-4 underline font-medium">♡ Add to project list</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-4 mb-6 text-center">
+        <div class="text-xs text-gray-500 mb-1">Approximate screen preview</div>
+        <div id="demo-swatch-name" class="font-semibold"></div>
+        <div id="demo-swatch-code" class="text-accent text-sm"></div>
+      </div>
+
+      <h3 class="font-semibold mb-3 text-primary">Coordinating colours</h3>
+      <p class="text-sm text-gray-500 mb-3">Light tint, deep shade, and complementary accent — tap any to preview.</p>
+      <div id="demo-contrasts" class="grid grid-cols-3 gap-3 mb-6"></div>
+      
+      <div class="bg-blue-50 border-l-4 border-blue-500 p-4 text-sm mb-4">
+        <strong>Like Dulux:</strong> This is a simplified wall preview. Dulux’s real Visualizer app uses your phone camera to paint your actual room. In PaintVault we focus on keeping the exact colour code and base so you can match it later.
+      </div>
+      <div class="bg-amber-50 border-l-4 border-amber-500 p-4 text-sm">
+        Screen colours are approximate. Always confirm with a physical Dulux or Plascon colour card or tester pot before painting.
+      </div>
+    </section>
+
+    <!-- Invoices -->
+    <section id="page-invoices" class="page hidden fade-in">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold text-primary">Invoices</h2>
+        <button onclick="showInvoiceForm()" class="bg-accent text-white px-4 py-2 rounded-lg text-sm">+ Upload Invoice</button>
+      </div>
+      <div id="invoice-list" class="space-y-3"></div>
+      <div id="invoice-form" class="hidden bg-white rounded-lg shadow p-6 mt-4">
+        <h3 class="font-semibold mb-4">Add Invoice</h3>
+        <form onsubmit="saveInvoice(event)" class="space-y-3">
+          <select id="inv-project" required class="w-full border rounded px-3 py-2"></select>
+          <input type="text" id="inv-number" maxlength="50" placeholder="Invoice number (optional)" class="w-full border rounded px-3 py-2">
+          <input type="file" id="inv-file" accept="image/*,.pdf" class="w-full border rounded px-3 py-2">
+          <textarea id="inv-notes" maxlength="500" placeholder="Notes (optional)" class="w-full border rounded px-3 py-2" rows="2"></textarea>
+          <div class="flex gap-2">
+            <button type="submit" class="bg-primary text-white px-4 py-2 rounded">Save Invoice</button>
+            <button type="button" onclick="hideInvoiceForm()" class="border px-4 py-2 rounded">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <section id="page-search" class="page hidden fade-in">
+      <h2 class="text-2xl font-bold text-primary mb-4">Search</h2>
+      <input type="search" id="search-input" oninput="doSearch()" placeholder="Search by customer, project, brand, colour code, or invoice..." class="w-full border rounded-lg px-4 py-3 mb-4 focus:outline-none focus:ring-2 focus:ring-accent">
+      <div id="search-results" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-primary text-white/80 text-center py-6 text-sm mt-auto">
+    <div class="max-w-6xl mx-auto px-4">
+      <p>© <span id="year"></span> PaintVault. A digital memory for painting professionals in Botswana.</p>
+      <p class="mt-1 text-xs">Demo prototype • Data stored locally in your browser only • Respect Botswana Data Protection Act 2024</p>
+      <p class="mt-2">
+        <a href="mailto:hello@paintvault.bw" class="underline hover:text-white">hello@paintvault.bw</a> • 
+        <a href="tel:+26770000000" class="underline hover:text-white">+267 70 000 000</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Toast container -->
+  <div id="toast-container" class="toast"></div>
+
+  <script>
+    // State
+    let currentUser = null;
+    let customers = JSON.parse(localStorage.getItem('pv_customers') || '[]');
+    let projects = JSON.parse(localStorage.getItem('pv_projects') || '[]');
+    let colours = JSON.parse(localStorage.getItem('pv_colours') || '[]');
+    let invoices = JSON.parse(localStorage.getItem('pv_invoices') || '[]');
+
+    // Seed demo data if empty
+    if (customers.length === 0) {
+      customers = [
+        { id: 1, name: 'Thabo Molefe', phone: '+267 71 234 567', notes: 'Prefers morning calls' },
+        { id: 2, name: 'Lerato Khumalo', phone: '+267 72 345 678', notes: 'Repeat customer – Gaborone West' }
+      ];
+      projects = [
+        { id: 1, customerId: 1, name: 'Living Room Refresh', location: 'Plot 123, Gaborone', status: 'Completed' },
+        { id: 2, customerId: 2, name: 'Exterior House Paint', location: 'Block 8, Gaborone', status: 'Active' }
+      ];
+      colours = [
+        { id: 1, projectId: 1, brand: 'Plascon', name: 'Soft Cream', code: 'Y9-A-2', product: 'Cashmere', base: 'White', finish: 'Matt', hex: '#F5E6C8' },
+        { id: 2, projectId: 2, brand: 'Dulux', name: 'Ocean Breeze', code: 'B12-4', product: 'Weathershield', base: 'Deep', finish: 'Satin', hex: '#7BA7C9' }
+      ];
+      invoices = [
+        { id: 1, projectId: 1, number: 'INV-2026-0142', notes: 'Paid cash on site', fileName: 'invoice-thabo.jpg' }
+      ];
+      saveAll();
+    }
+
+    function saveAll() {
+      localStorage.setItem('pv_customers', JSON.stringify(customers));
+      localStorage.setItem('pv_projects', JSON.stringify(projects));
+      localStorage.setItem('pv_colours', JSON.stringify(colours));
+      localStorage.setItem('pv_invoices', JSON.stringify(invoices));
+    }
+
+    function escapeHtml(str) {
+      if (str == null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-lg shadow-lg text-white text-sm mb-2 fade-in ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+      toast.textContent = message;
+      document.getElementById('toast-container').appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function toggleMenu() {
+      const menu = document.getElementById('mobile-nav');
+      const overlay = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+      overlay.classList.toggle('hidden');
+    }
+
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById('page-' + page);
+      if (target) {
+        target.classList.remove('hidden');
+        if (page === 'dashboard') renderDashboard();
+        if (page === 'customers') renderCustomers();
+        if (page === 'projects') renderProjects();
+        if (page === 'colours') renderColours();
+        if (page === 'library') renderLibrary();
+        if (page === 'colour-demo') ; // already populated by showColourDemo
+        if (page === 'invoices') renderInvoices();
+        if (page === 'search') doSearch();
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function login(e) {
+      e.preventDefault();
+      currentUser = document.getElementById('login-email').value;
+      localStorage.setItem('pv_user', currentUser);
+      document.getElementById('page-login').classList.add('hidden');
+      showPage('dashboard');
+      showToast('Welcome back to PaintVault!');
+    }
+
+    function logout() {
+      if (confirm('Log out? Your data remains in this browser until you clear site data. For a real product, sessions would be invalidated server-side.')) {
+        currentUser = null;
+        localStorage.removeItem('pv_user');
+        document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+        document.getElementById('page-login').classList.remove('hidden');
+        showToast('Logged out successfully');
+      }
+    }
+
+    function renderDashboard() {
+      document.getElementById('stat-customers').textContent = customers.length;
+      document.getElementById('stat-projects').textContent = projects.length;
+      document.getElementById('stat-colours').textContent = colours.length;
+      document.getElementById('stat-invoices').textContent = invoices.length;
+      const recent = document.getElementById('recent-colours');
+      recent.innerHTML = colours.slice(-3).reverse().map(c => {
+        const proj = projects.find(p => p.id === c.projectId);
+        return `<div class="border-b pb-2"><strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.code) || 'no code'}) — ${escapeHtml(c.brand)}<br><span class="text-gray-500">${proj ? escapeHtml(proj.name) : 'Unknown project'}</span></div>`;
+      }).join('') || '<p class="text-gray-400">No colour records yet.</p>';
+    }
+
+    function renderCustomers() {
+      const list = document.getElementById('customer-list');
+      list.innerHTML = customers.map(c => `
+        <div class="bg-white rounded-lg shadow p-4 flex justify-between items-start">
+          <div>
+            <div class="font-semibold">${escapeHtml(c.name)}</div>
+            <div class="text-sm text-gray-500">${escapeHtml(c.phone) || 'No phone'}</div>
+            ${c.notes ? `<div class="text-xs text-gray-400 mt-1">${escapeHtml(c.notes)}</div>` : ''}
+          </div>
+          <button onclick="deleteCustomer(${c.id})" class="text-red-500 text-sm">Delete</button>
+        </div>
+      `).join('') || '<p class="text-gray-400">No customers yet. Add your first one.</p>';
+    }
+
+    function showCustomerForm() { document.getElementById('customer-form').classList.remove('hidden'); }
+    function hideCustomerForm() { document.getElementById('customer-form').classList.add('hidden'); document.querySelector('#customer-form form').reset(); }
+
+    function saveCustomer(e) {
+      e.preventDefault();
+      const name = document.getElementById('cust-name').value.trim();
+      if (!name) { showToast('Name is required', 'error'); return; }
+      customers.push({
+        id: Date.now(),
+        name,
+        phone: document.getElementById('cust-phone').value.trim(),
+        notes: document.getElementById('cust-notes').value.trim()
+      });
+      saveAll();
+      hideCustomerForm();
+      renderCustomers();
+      showToast('Customer saved successfully');
+    }
+
+    function deleteCustomer(id) {
+      if (!confirm('Delete this customer and related records?')) return;
+      customers = customers.filter(c => c.id !== id);
+      projects = projects.filter(p => p.customerId !== id);
+      saveAll();
+      renderCustomers();
+      showToast('Customer deleted');
+    }
+
+    function renderProjects() {
+      const list = document.getElementById('project-list');
+      list.innerHTML = projects.map(p => {
+        const cust = customers.find(c => c.id === p.customerId);
+        return `<div class="bg-white rounded-lg shadow p-4">
+          <div class="font-semibold">${escapeHtml(p.name)}</div>
+          <div class="text-sm text-gray-500">${cust ? escapeHtml(cust.name) : 'Unknown'} • ${escapeHtml(p.location) || 'No location'}</div>
+          <span class="inline-block mt-2 text-xs px-2 py-1 rounded-full ${p.status === 'Completed' ? 'bg-green-100 text-green-700' : 'bg-blue-100 text-blue-700'}">${escapeHtml(p.status)}</span>
+        </div>`;
+      }).join('') || '<p class="text-gray-400">No projects yet.</p>';
+    }
+
+    function showProjectForm() {
+      const sel = document.getElementById('proj-customer');
+      sel.innerHTML = customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      if (customers.length === 0) { showToast('Add a customer first', 'error'); return; }
+      document.getElementById('project-form').classList.remove('hidden');
+    }
+    function hideProjectForm() { document.getElementById('project-form').classList.add('hidden'); }
+
+    function saveProject(e) {
+      e.preventDefault();
+      projects.push({
+        id: Date.now(),
+        customerId: parseInt(document.getElementById('proj-customer').value),
+        name: document.getElementById('proj-name').value.trim(),
+        location: document.getElementById('proj-location').value.trim(),
+        status: document.getElementById('proj-status').value
+      });
+      saveAll();
+      hideProjectForm();
+      renderProjects();
+      showToast('Project saved');
+    }
+
+    function renderColours() {
+      const list = document.getElementById('colour-list');
+      const q = (document.getElementById('colour-search')?.value || '').toLowerCase().trim();
+      // Fallback colour map for known codes (approximate screen colours)
+      const knownColours = {
+        'y9-a-2': '#F5E6C8',
+        'b12-4': '#7BA7C9',
+        'b4-b1-1': '#A8C5D1',
+        'g7-a1-2': '#4A9B8C',
+        'g7-c2-2': '#7EC8C3',
+        'y6-e2-3': '#E8E0D0',
+        'bbo608': '#8D8271',
+        'bbo310': '#C4A574',
+        'bbo605': '#BAAA91',
+        '40yy 65/061': '#D7CBB5',
+        '00nn 62/000': '#D3D3D2'
+      };
+      const filtered = colours.filter(c => !q || 
+        (c.name || '').toLowerCase().includes(q) || 
+        (c.code || '').toLowerCase().includes(q) ||
+        (c.brand || '').toLowerCase().includes(q)
+      );
+      list.innerHTML = filtered.map(c => {
+        const proj = projects.find(p => p.id === c.projectId);
+        const cust = proj ? customers.find(cu => cu.id === proj.customerId) : null;
+        const hex = c.hex || knownColours[(c.code || '').toLowerCase()] || '#E5E7EB';
+        return `<div class="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-lg transition" onclick="showColourDemo('${escapeHtml(c.name)}', '${escapeHtml(c.code || '')}', '${hex}', '${escapeHtml(c.brand)}')">
+          <div class="flex">
+            <div style="background-color:${hex}; width:72px; min-height:100%;" class="flex-shrink-0" title="Approximate colour"></div>
+            <div class="p-4 flex-1">
+              <div class="flex justify-between items-start">
+                <div class="font-semibold text-lg">${escapeHtml(c.name)} <span class="text-sm font-normal text-gray-500">${escapeHtml(c.code) || ''}</span></div>
+                <span class="text-xs bg-accent/10 text-accent px-2 py-1 rounded">${escapeHtml(c.finish) || '—'}</span>
+              </div>
+              <div class="text-sm text-gray-600 mt-1">${escapeHtml(c.brand)} ${c.product ? '• ' + escapeHtml(c.product) : ''}</div>
+              ${c.base ? `<div class="mt-2 inline-block text-xs font-medium bg-gray-100 text-gray-700 px-2 py-1 rounded">Base: ${escapeHtml(c.base)}</div>` : ''}
+              <div class="text-xs text-gray-400 mt-1">${cust ? escapeHtml(cust.name) : ''} ${proj ? '— ' + escapeHtml(proj.name) : ''}</div>
+              <div class="text-xs text-gray-400 mt-2">Tap to see painted demo →</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('') || '<p class="text-gray-400">No colour records match your search.</p>';
+    }
+
+    function showColourForm() {
+      const sel = document.getElementById('col-project');
+      sel.innerHTML = projects.map(p => {
+        const cust = customers.find(c => c.id === p.customerId);
+        return `<option value="${p.id}">${escapeHtml(p.name)} (${cust ? escapeHtml(cust.name) : ''})</option>`;
+      }).join('');
+      if (projects.length === 0) { showToast('Create a project first', 'error'); return; }
+      document.getElementById('colour-form').classList.remove('hidden');
+    }
+    function hideColourForm() { document.getElementById('colour-form').classList.add('hidden'); }
+
+    function saveColour(e) {
+      e.preventDefault();
+      colours.push({
+        id: Date.now(),
+        projectId: parseInt(document.getElementById('col-project').value),
+        brand: document.getElementById('col-brand').value.trim(),
+        name: document.getElementById('col-name').value.trim(),
+        code: document.getElementById('col-code').value.trim(),
+        product: document.getElementById('col-product').value.trim(),
+        base: document.getElementById('col-base').value.trim(),
+        finish: document.getElementById('col-finish').value,
+        hex: document.getElementById('col-hex') ? document.getElementById('col-hex').value : ''
+      });
+      saveAll();
+      hideColourForm();
+      renderColours();
+      showToast('Colour record saved — you can find it anytime!');
+    }
+
+    function renderLibrary() {
+      const q = (document.getElementById('library-search')?.value || '').toLowerCase().trim();
+      const plascon = [
+        { name: 'Soft Cream', code: 'Y9-A-2', hex: '#F5E6C8', product: 'Cashmere / Inspired' },
+        { name: 'North Beach', code: 'B4-B1-1', hex: '#A8C5D1', product: 'Inspired' },
+        { name: 'Caribbean Sea', code: 'G7-A1-2', hex: '#4A9B8C', product: 'Inspired' },
+        { name: 'Aqua Pura', code: 'G7-C2-2', hex: '#7EC8C3', product: 'Inspired' },
+        { name: 'Moth Mist', code: 'Y6-E2-3', hex: '#E8E0D0', product: 'Inspired' },
+        { name: 'Cape Fynbos', code: 'BBO608', hex: '#8D8271', product: 'Micatex / Exterior' },
+        { name: 'Kalahari', code: 'BBO310', hex: '#C4A574', product: 'Exterior' },
+        { name: 'Dune 4', code: 'BBO605', hex: '#BAAA91', product: 'Exterior' }
+      ].filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+      const dulux = [
+        { name: 'Egyptian Cotton', code: '40YY 65/061', hex: '#D7CBB5', product: 'Weathershield / Easycare' },
+        { name: 'Polished Pebble', code: '00NN 62/000', hex: '#D3D3D2', product: 'Neutrals' },
+        { name: 'Sweet Embrace™', code: 'COTY 2024', hex: '#E8D5C4', product: 'Colour of the Year' },
+        { name: 'Free Groove™', code: 'COTY 2026', hex: '#024A7F', product: 'Colour of the Year' },
+        { name: 'Soulful Sage™', code: '12GY 39/101', hex: '#8FA98A', product: 'COTY 2027' },
+        { name: 'Metro Beige', code: '—', hex: '#C8BFA8', product: 'Acrylic PVA' },
+        { name: 'Cape Fog', code: '—', hex: '#B8C0C4', product: 'Acrylic PVA' },
+        { name: 'Urban View', code: '—', hex: '#6B7B8A', product: 'Acrylic PVA' }
+      ].filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q));
+
+      document.getElementById('plascon-swatches').innerHTML = plascon.length
+        ? plascon.map(c => `
+        <div class="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-lg transition" onclick="showColourDemo('${escapeHtml(c.name)}', '${escapeHtml(c.code)}', '${c.hex}', 'Plascon')">
+          <div style="background-color:${c.hex}; height:80px;" class="border-b"></div>
+          <div class="p-3 text-sm">
+            <div class="font-semibold">${escapeHtml(c.name)}</div>
+            <div class="text-accent text-xs">${escapeHtml(c.code)}</div>
+            <div class="text-gray-500 text-xs mt-1">${escapeHtml(c.product)}</div>
+          </div>
+        </div>`).join('')
+        : '<p class="text-gray-400 col-span-full text-sm">No Plascon colours match your search.</p>';
+
+      document.getElementById('dulux-swatches').innerHTML = dulux.length
+        ? dulux.map(c => `
+        <div class="bg-white rounded-lg shadow overflow-hidden cursor-pointer hover:shadow-lg transition" onclick="showColourDemo('${escapeHtml(c.name)}', '${escapeHtml(c.code)}', '${c.hex}', 'Dulux')">
+          <div style="background-color:${c.hex}; height:80px;" class="border-b"></div>
+          <div class="p-3 text-sm">
+            <div class="font-semibold">${escapeHtml(c.name)}</div>
+            <div class="text-accent text-xs">${escapeHtml(c.code)}</div>
+            <div class="text-gray-500 text-xs mt-1">${escapeHtml(c.product)}</div>
+          </div>
+        </div>`).join('')
+        : '<p class="text-gray-400 col-span-full text-sm">No Dulux colours match your search.</p>';
+    }
+
+    function showColourDemo(name, code, hex, brand) {
+      document.getElementById('demo-title').textContent = name;
+      document.getElementById('demo-subtitle').textContent = brand + ' • ' + code;
+      document.getElementById('demo-swatch-name').textContent = name;
+      document.getElementById('demo-swatch-code').textContent = code;
+      const wall = document.getElementById('demo-wall');
+      if (wall) wall.style.backgroundColor = hex;
+      const copy = document.getElementById('demo-copy');
+      if (copy) {
+        const n = parseInt(String(hex).replace('#',''), 16);
+        const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        const lin = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+        const L = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        copy.style.color = L < 0.42 ? '#ffffff' : '#1c1917';
+      }
+
+      // Dulux-style coordinating colours
+      const contrasts = [
+        { name: 'Light tint', hex: lighten(hex, 28) },
+        { name: 'Deep shade', hex: darken(hex, 22) },
+        { name: 'Complement', hex: complement(hex) }
+      ];
+      document.getElementById('demo-contrasts').innerHTML = contrasts.map(c => `
+        <div class="bg-white rounded-lg shadow overflow-hidden text-center cursor-pointer" onclick="showColourDemo('${escapeHtml(name)} (coord)', '${escapeHtml(code)}', '${c.hex}', '${escapeHtml(brand)}')">
+          <div style="background-color:${c.hex}; height:70px;"></div>
+          <div class="p-2 text-xs font-medium">${c.name}</div>
+        </div>
+      `).join('');
+
+      showPage('colour-demo');
+    }
+
+    function lighten(hex, percent) {
+      const num = parseInt(hex.replace('#',''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.min(255, (num >> 16) + amt);
+      const G = Math.min(255, (num >> 8 & 0x00FF) + amt);
+      const B = Math.min(255, (num & 0x0000FF) + amt);
+      return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+    }
+    function darken(hex, percent) {
+      const num = parseInt(hex.replace('#',''), 16);
+      const amt = Math.round(2.55 * percent);
+      const R = Math.max(0, (num >> 16) - amt);
+      const G = Math.max(0, (num >> 8 & 0x00FF) - amt);
+      const B = Math.max(0, (num & 0x0000FF) - amt);
+      return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+    }
+    function complement(hex) {
+      const num = parseInt(hex.replace('#',''), 16);
+      const R = 255 - (num >> 16);
+      const G = 255 - (num >> 8 & 0x00FF);
+      const B = 255 - (num & 0x0000FF);
+      return '#' + (0x1000000 + R*0x10000 + G*0x100 + B).toString(16).slice(1);
+    }
+
+    function renderInvoices() {
+      const list = document.getElementById('invoice-list');
+      list.innerHTML = invoices.map(inv => {
+        const proj = projects.find(p => p.id === inv.projectId);
+        const cust = proj ? customers.find(c => c.id === proj.customerId) : null;
+        return `<div class="bg-white rounded-lg shadow p-4">
+          <div class="font-semibold">${escapeHtml(inv.number) || 'Invoice'} ${inv.fileName ? '📄' : ''}</div>
+          <div class="text-sm text-gray-500">${cust ? escapeHtml(cust.name) : ''} ${proj ? '— ' + escapeHtml(proj.name) : ''}</div>
+          ${inv.notes ? `<div class="text-xs text-gray-400 mt-1">${escapeHtml(inv.notes)}</div>` : ''}
+          ${inv.preview ? `<img src="${escapeHtml(inv.preview)}" class="mt-2 max-h-32 rounded border" alt="Invoice preview">` : ''}
+          <button onclick="deleteInvoice(${inv.id})" class="text-red-500 text-xs mt-2">Delete</button>
+        </div>`;
+      }).join('') || '<p class="text-gray-400">No invoices yet. Upload a photo or PDF of an invoice to keep it with the job.</p>';
+    }
+
+    function showInvoiceForm() {
+      const sel = document.getElementById('inv-project');
+      sel.innerHTML = projects.map(p => {
+        const cust = customers.find(c => c.id === p.customerId);
+        return `<option value="${p.id}">${escapeHtml(p.name)} (${cust ? escapeHtml(cust.name) : ''})</option>`;
+      }).join('');
+      if (projects.length === 0) { showToast('Create a project first', 'error'); return; }
+      document.getElementById('invoice-form').classList.remove('hidden');
+    }
+    function hideInvoiceForm() { document.getElementById('invoice-form').classList.add('hidden'); document.querySelector('#invoice-form form').reset(); }
+
+    function saveInvoice(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('inv-file');
+      const file = fileInput.files[0];
+      if (file && file.size > 2 * 1024 * 1024) {
+        showToast('File too large (max 2 MB for demo)', 'error');
+        return;
+      }
+      const invoice = {
+        id: Date.now(),
+        projectId: parseInt(document.getElementById('inv-project').value),
+        number: document.getElementById('inv-number').value.trim(),
+        notes: document.getElementById('inv-notes').value.trim(),
+        fileName: file ? file.name : '',
+        preview: ''
+      };
+      if (file && file.type.startsWith('image/')) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          invoice.preview = ev.target.result;
+          invoices.push(invoice);
+          saveAll();
+          hideInvoiceForm();
+          renderInvoices();
+          showToast('Invoice saved with preview');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        invoices.push(invoice);
+        saveAll();
+        hideInvoiceForm();
+        renderInvoices();
+        showToast('Invoice saved');
+      }
+    }
+
+    function deleteInvoice(id) {
+      if (!confirm('Delete this invoice?')) return;
+      invoices = invoices.filter(i => i.id !== id);
+      saveAll();
+      renderInvoices();
+      showToast('Invoice deleted');
+    }
+
+    function doSearch() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase();
+      const results = document.getElementById('search-results');
+      if (!q) { results.innerHTML = '<p class="text-gray-400">Type to search across customers, projects, colours, and invoices.</p>'; return; }
+
+      let html = '';
+      customers.filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').includes(q)).forEach(c => {
+        html += `<div class="bg-white rounded shadow p-3"><span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">Customer</span> <strong>${escapeHtml(c.name)}</strong> ${escapeHtml(c.phone) || ''}</div>`;
+      });
+      projects.filter(p => p.name.toLowerCase().includes(q) || (p.location || '').toLowerCase().includes(q)).forEach(p => {
+        const cust = customers.find(c => c.id === p.customerId);
+        html += `<div class="bg-white rounded shadow p-3"><span class="text-xs bg-purple-100 text-purple-700 px-2 py-0.5 rounded">Project</span> <strong>${escapeHtml(p.name)}</strong> — ${cust ? escapeHtml(cust.name) : ''}</div>`;
+      });
+      colours.filter(c => 
+        c.name.toLowerCase().includes(q) || 
+        (c.code || '').toLowerCase().includes(q) || 
+        c.brand.toLowerCase().includes(q) ||
+        (c.formula || '').toLowerCase().includes(q)
+      ).forEach(c => {
+        const proj = projects.find(p => p.id === c.projectId);
+        html += `<div class="bg-white rounded shadow p-3"><span class="text-xs bg-teal-100 text-teal-700 px-2 py-0.5 rounded">Colour</span> <strong>${escapeHtml(c.name)}</strong> ${escapeHtml(c.code) || ''} — ${escapeHtml(c.brand)} ${proj ? '(' + escapeHtml(proj.name) + ')' : ''}</div>`;
+      });
+      invoices.filter(i => (i.number || '').toLowerCase().includes(q) || (i.notes || '').toLowerCase().includes(q) || (i.fileName || '').toLowerCase().includes(q)).forEach(i => {
+        const proj = projects.find(p => p.id === i.projectId);
+        html += `<div class="bg-white rounded shadow p-3"><span class="text-xs bg-orange-100 text-orange-700 px-2 py-0.5 rounded">Invoice</span> <strong>${escapeHtml(i.number) || escapeHtml(i.fileName) || 'Invoice'}</strong> ${proj ? '(' + escapeHtml(proj.name) + ')' : ''}</div>`;
+      });
+      results.innerHTML = html || '<p class="text-gray-400">No matches found.</p>';
+    }
+
+    // Init
+    document.getElementById('year').textContent = new Date().getFullYear();
+    if (localStorage.getItem('pv_user')) {
+      currentUser = localStorage.getItem('pv_user');
+      showPage('dashboard');
+    } else {
+      showPage('login');
+    }
+
+    // Prevent horizontal scroll
+    window.addEventListener('resize', () => {
+      document.body.style.overflowX = 'hidden';
+    });
+  </script>
+</body>
+</html>
